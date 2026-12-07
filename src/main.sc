@@ -1,23 +1,25 @@
-require: slotfilling/slotFilling.sc
-  module = sys.zb-common
+require: dateTime/dateTime.sc
+    module = sys.zb-common
+
 theme: /
 
-    state: Start
-        q!: $regex</start>
-        a: Начнём.
+    # 1. Обработка запроса текущей даты
+    state: Date
+        intent!: /Date
+        script:
+            // Получение текущего времени в UTC и форматирование в dd.mm.yyyy
+            $temp.currentDate = currentDate().utc().format("DD.MM.YYYY");
+        a: {{$temp.currentDate}}
 
-    state: Hello
-        intent!: /привет
-        a: Привет привет
+    # 2. Обработка запроса дня недели
+    state: Week Day
+        intent!: /Week Day
+        script:
+            // Получение текущего дня недели в UTC, локаль en, первая буква заглавная
+            $temp.dayOfWeek = currentDate().utc().locale("en").format("dddd");
+        a: {{$temp.dayOfWeek}}
 
-    state: Bye
-        intent!: /пока
-        a: Пока пока
-
-    state: NoMatch
+    # 3. Обработка исключений (если интент не распознан)
+    state: NoMatch || noContext = true
         event!: noMatch
-        a: Я не понял. Вы сказали: {{$request.query}}
-
-    state: Match
-        event!: match
-        a: {{$context.intent.answer}}
+        a: Извините, я не понял ваш запрос. Пожалуйста, спросите о дате или дне недели.
